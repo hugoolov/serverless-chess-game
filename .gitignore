@@ -1,0 +1,12 @@
+node_modules/
+frontend/dist/
+.aws-sam/
+.env
+*.js.map
+.idea
+dist/
+package-lock.json
+README.md
+/backend/functions/admin-move/node_modules
+/backend/functions/admin-move/package-lock.json
+olov_accessKeys.csv

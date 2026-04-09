@@ -1,0 +1,207 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500&display=swap');
+
+:root {
+  --bg: #0a0a0b;
+  --surface: #141416;
+  --board-light: #e8dcc8;
+  --board-dark: #8b6b4a;
+  --accent: #c9a227;
+  --accent-glow: rgba(201, 162, 39, 0.25);
+  --text: #f0ece4;
+  --text-muted: #7a7670;
+  --selected: rgba(201, 162, 39, 0.5);
+  --last-move: rgba(201, 162, 39, 0.2);
+  --hint: rgba(0, 0, 0, 0.25);
+  --capture: rgba(180, 50, 50, 0.6);
+  --waiting: #e07a3a;
+  --success: #4ade80;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+#root {
+  width: 100%;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  gap: 2rem;
+}
+
+.header {
+  text-align: center;
+}
+
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--text), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header .subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin-top: 0.5rem;
+  letter-spacing: 0.05em;
+}
+
+.board-container {
+  background: var(--surface);
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.04),
+    0 20px 60px rgba(0,0,0,0.5),
+    0 0 80px var(--accent-glow);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: clamp(280px, 85vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+  aspect-ratio: 1;
+}
+
+.square.light { background: var(--board-light); }
+.square.dark { background: var(--board-dark); }
+.square.selected { background: var(--selected) !important; }
+.square.last-move { background: var(--last-move) !important; }
+.square.light.last-move { background: rgba(201, 162, 39, 0.35) !important; }
+
+.square:hover {
+  filter: brightness(1.08);
+}
+
+.label {
+  position: absolute;
+  font-size: 0.6rem;
+  font-weight: 500;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.rank-label {
+  top: 2px;
+  left: 3px;
+  color: var(--bg);
+}
+
+.file-label {
+  bottom: 2px;
+  right: 3px;
+  color: var(--bg);
+}
+
+.square.light .rank-label,
+.square.light .file-label { color: var(--board-dark); }
+.square.dark .rank-label,
+.square.dark .file-label { color: var(--board-light); }
+
+.piece {
+  font-size: clamp(1.8rem, 7vw, 3.2rem);
+  line-height: 1;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+  transition: transform 0.12s;
+  z-index: 1;
+}
+
+.square:active .piece {
+  transform: scale(1.15);
+}
+
+.piece.white { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); }
+.piece.black { filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3)); }
+
+.move-hint {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: var(--hint);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.move-hint.capture {
+  width: 90%;
+  height: 90%;
+  background: transparent;
+  border: 4px solid var(--capture);
+  border-radius: 50%;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 100px;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.9rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status.your_turn .status-dot {
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+  animation: pulse 2s infinite;
+}
+
+.status.waiting .status-dot {
+  background: var(--waiting);
+  box-shadow: 0 0 8px var(--waiting);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.footer {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.footer strong {
+  color: var(--accent);
+  font-weight: 500;
+}

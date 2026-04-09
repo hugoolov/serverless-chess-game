@@ -1,0 +1,163 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Chess Challenge - Serverless chess game for job applications
+
+Parameters:
+  NotificationEmail:
+    Type: String
+    Description: Your email for notifications
+  AdminToken:
+    Type: String
+    Description: Secret token for making your counter-move via the admin API
+    NoEcho: true
+  PlayerName:
+    Type: String
+    Default: Hugo
+    Description: Your name displayed on the board
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    MemorySize: 128
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref ChessTable
+        PLAYER_NAME: !Ref PlayerName
+        ADMIN_TOKEN: !Ref AdminToken
+        SNS_TOPIC_ARN: !Ref ChessNotificationTopic
+
+Resources:
+
+  ChessTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: gameId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: gameId
+          KeyType: HASH
+
+  ChessNotificationTopic:
+    Type: AWS::SNS::Topic
+
+
+  ChessEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref ChessNotificationTopic
+      Protocol: email
+      Endpoint: !Ref NotificationEmail
+
+  ChessApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  GetStateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/functions/get-state/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChessTable
+      Events:
+        GetState:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChessApi
+            Path: /game
+            Method: GET
+
+  MakeMoveFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/functions/player-move/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChessTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt ChessNotificationTopic.TopicName
+      Events:
+        PlayerMove:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChessApi
+            Path: /move
+            Method: POST
+
+  AdminMoveFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/functions/admin-move/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChessTable
+      Events:
+        AdminMove:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChessApi
+            Path: /admin/move
+            Method: POST
+
+  ResetGameFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/functions/reset-game/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChessTable
+      Events:
+        ResetGame:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChessApi
+            Path: /admin/reset
+            Method: POST
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub chess-challenge-${AWS::AccountId}
+      WebsiteConfiguration:
+        IndexDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub arn:aws:s3:::${FrontendBucket}/*
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint
+    Value: !Sub https://${ChessApi}.execute-api.${AWS::Region}.amazonaws.com/prod
+  WebsiteUrl:
+    Description: S3 website URL
+    Value: !GetAtt FrontendBucket.WebsiteURL

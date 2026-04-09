@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "Chessgame"
+resolve_s3 = true
+s3_prefix = "Chessgame"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "NotificationEmail=\"hugo@harnaes.no\" PlayerName=\"Hugo\""
+image_repositories = []
+disable_rollback = false
+
+[default.global.parameters]
+region = "eu-north-1"
