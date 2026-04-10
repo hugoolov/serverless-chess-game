@@ -12,7 +12,7 @@ export default function App() {
     const [nameSubmitted, setNameSubmitted] = useState(false);
     const [moveMessage, setMoveMessage] = useState('');
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error] = useState(null);
     const pollRef = useRef(null);
 
     const fetchState = useCallback(async () => {
