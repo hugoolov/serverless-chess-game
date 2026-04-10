@@ -38,7 +38,7 @@ export default function App() {
                 startPolling();
             }
         } catch (err) {
-            const initialFen = 'r1b2r1k/ppppqppp/2n2n2/4N3/2B1P3/2N5/PPPP1PPP/R1BQK2R b KQ - 0 1';
+            const initialFen = '3qr2k/1p3rbp/2p3p1/p7/P2pBNn1/1P3n2/6P1/B1Q1RR1K b - - 1 30';
             setGame(new Chess(initialFen));
             setGameState({ fen: initialFen, status: 'black_to_move', moveHistory: [] });
             setMoveMessage('Preview mode — no backend connected.');
@@ -184,7 +184,7 @@ export default function App() {
             <header className="header">
                 <div className="header-accent" />
                 <h1>Søknad Fonn Group</h1>
-                <p className="subtitle">A game of chess — your move, delivered by email</p>
+                <p className="subtitle">A game of chess — you should win in 4</p>
             </header>
 
             <main className="main">

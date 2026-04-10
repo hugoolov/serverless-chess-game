@@ -8,7 +8,7 @@ const GAME_ID = 'current';
 const INITIAL_STATE = {
   gameId: GAME_ID,
   // FEN: a position where white is clearly winning but black gets one move
-  fen: 'r1b2r1k/ppppqppp/2n2n2/4N3/2B1P3/2N5/PPPP1PPP/R1BQK2R b KQ - 0 1',
+  fen: '3qr2k/1p3rbp/2p3p1/p7/P2pBNn1/1P3n2/6P1/B1Q1RR1K b - - 1 30',
   status: 'black_to_move',    // black_to_move | waiting_for_hugo | hugo_to_move | game_over
   moveHistory: [],
   lastMove: null,
