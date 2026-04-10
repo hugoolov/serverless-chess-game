@@ -13,6 +13,8 @@ export default function App() {
     const [moveMessage, setMoveMessage] = useState('');
     const [loading, setLoading] = useState(true);
     const [error] = useState(null);
+    const [adminToken, setAdminToken] = useState('');
+    const [resetStatus, setResetStatus] = useState('');
     const pollRef = useRef(null);
 
     const fetchState = useCallback(async () => {
@@ -24,7 +26,6 @@ export default function App() {
             setGame(chess);
             setLoading(false);
 
-            // Restore visitor name if the game already has one saved
             if (data.visitorName && !nameSubmitted) {
                 setVisitorName(data.visitorName);
                 setNameSubmitted(true);
@@ -121,6 +122,39 @@ export default function App() {
 
     const handleReady = () => {
         if (visitorName.trim()) setNameSubmitted(true);
+    };
+
+    const handleReset = async () => {
+        if (!adminToken.trim()) return;
+        setResetStatus('Resetting...');
+
+        try {
+            const res = await fetch(`${API_URL}/admin/reset`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: adminToken }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                setResetStatus('Game reset!');
+                setNameSubmitted(false);
+                setVisitorName('');
+                setVisitorEmail('');
+                setAdminToken('');
+                if (pollRef.current) {
+                    clearInterval(pollRef.current);
+                    pollRef.current = null;
+                }
+                await fetchState();
+                setTimeout(() => setResetStatus(''), 3000);
+            } else {
+                setResetStatus(data.error || 'Reset failed');
+            }
+        } catch {
+            setResetStatus('Network error');
+        }
     };
 
     const isLocked = gameState?.status !== 'black_to_move' || !nameSubmitted;
@@ -266,6 +300,27 @@ export default function App() {
                                 github.com/hugoolov
                             </a>
                         </p>
+                    </div>
+
+                    <div className="admin-panel">
+                        <details>
+                            <summary>Admin</summary>
+                            <div className="admin-content">
+                                <input
+                                    type="password"
+                                    placeholder="Admin token"
+                                    value={adminToken}
+                                    onChange={e => setAdminToken(e.target.value)}
+                                    onKeyDown={e => {
+                                        if (e.key === 'Enter') handleReset();
+                                    }}
+                                />
+                                <button onClick={handleReset} disabled={!adminToken.trim()}>
+                                    Reset Game
+                                </button>
+                                {resetStatus && <p className="reset-status">{resetStatus}</p>}
+                            </div>
+                        </details>
                     </div>
                 </div>
             </main>

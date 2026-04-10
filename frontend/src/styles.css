@@ -621,3 +621,76 @@ body {
     margin-top: 0.5rem;
     font-style: italic;
 }
+/* Admin panel */
+.admin-panel {
+    border-top: 1px solid #2a2a26;
+    padding-top: 1rem;
+}
+
+.admin-panel details {
+    cursor: pointer;
+}
+
+.admin-panel summary {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.admin-panel summary:hover {
+    color: var(--text);
+}
+
+.admin-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.admin-content input {
+    padding: 0.6rem 0.8rem;
+    background: var(--bg-card);
+    border: 1px solid #3a3a36;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.admin-content input:focus {
+    border-color: var(--danger);
+}
+
+.admin-content button {
+    padding: 0.6rem 1rem;
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.admin-content button:hover:not(:disabled) {
+    opacity: 0.85;
+}
+
+.admin-content button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.reset-status {
+    font-size: 0.8rem;
+    color: var(--accent-light);
+    font-family: 'JetBrains Mono', monospace;
+}

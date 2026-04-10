@@ -122,6 +122,22 @@ Resources:
             Path: /admin/move
             Method: POST
 
+  ResetGameFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/functions/reset-game/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChessTable
+      Events:
+        ResetGame:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChessApi
+            Path: /admin/reset
+            Method: POST
+
   FrontendBucket:
     Type: AWS::S3::Bucket
     Properties:
