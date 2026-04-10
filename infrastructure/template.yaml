@@ -26,6 +26,7 @@ Globals:
         PLAYER_NAME: !Ref PlayerName
         ADMIN_TOKEN: !Ref AdminToken
         SNS_TOPIC_ARN: !Ref ChessNotificationTopic
+        VISITOR_SNS_TOPIC_ARN: !Ref VisitorNotificationTopic
 
 Resources:
 
@@ -43,6 +44,8 @@ Resources:
   ChessNotificationTopic:
     Type: AWS::SNS::Topic
 
+  VisitorNotificationTopic:
+    Type: AWS::SNS::Topic
 
   ChessEmailSubscription:
     Type: AWS::SNS::Subscription
@@ -91,6 +94,8 @@ Resources:
             TableName: !Ref ChessTable
         - SNSPublishMessagePolicy:
             TopicName: !GetAtt ChessNotificationTopic.TopicName
+        - SNSCrudPolicy:
+            TopicName: !GetAtt VisitorNotificationTopic.TopicName
       Events:
         PlayerMove:
           Type: HttpApi
@@ -107,28 +112,14 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref ChessTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt VisitorNotificationTopic.TopicName
       Events:
         AdminMove:
           Type: HttpApi
           Properties:
             ApiId: !Ref ChessApi
             Path: /admin/move
-            Method: POST
-
-  ResetGameFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ../backend/functions/reset-game/
-      Handler: index.handler
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref ChessTable
-      Events:
-        ResetGame:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref ChessApi
-            Path: /admin/reset
             Method: POST
 
   FrontendBucket:

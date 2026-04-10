@@ -1,12 +1,14 @@
 const { DynamoDBClient, GetItemCommand, PutItemCommand } = require('@aws-sdk/client-dynamodb');
 const { marshall, unmarshall } = require('@aws-sdk/util-dynamodb');
+const { SNSClient, PublishCommand } = require('@aws-sdk/client-sns');
 const { timingSafeEqual } = require('crypto');
-const { Chess } = require('chess.js');
 
 const db = new DynamoDBClient({});
+const sns = new SNSClient({});
 const TABLE = process.env.TABLE_NAME;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const PLAYER = process.env.PLAYER_NAME || 'Hugo';
+const VISITOR_TOPIC_ARN = process.env.VISITOR_SNS_TOPIC_ARN;
 const GAME_ID = 'current';
 
 function safeCompare(a, b) {
@@ -44,27 +46,13 @@ exports.handler = async (event) => {
             return respond(409, { error: 'Not waiting for your move right now' });
         }
 
-        const chess = new Chess(game.fen);
-
-        let result_move;
-        try {
-            result_move = chess.move(move.trim());
-        } catch {
-            return respond(400, {
-                error: `Illegal move: ${move.trim()}`,
-                fen: game.fen,
-                turn: chess.turn(),
-            });
-        }
-
         const updatedGame = {
             ...game,
-            fen: chess.fen(),
-            status: chess.isGameOver() ? 'game_over' : 'black_to_move',
-            lastMove: { san: result_move.san, from: result_move.from, to: result_move.to, by: PLAYER },
+            status: 'black_to_move',
+            lastMove: { san: move.trim(), by: PLAYER },
             moveHistory: [
                 ...(game.moveHistory || []),
-                { san: result_move.san, from: result_move.from, to: result_move.to, by: PLAYER, at: new Date().toISOString() },
+                { san: move.trim(), by: PLAYER, at: new Date().toISOString() },
             ],
             updatedAt: new Date().toISOString(),
         };
@@ -74,13 +62,17 @@ exports.handler = async (event) => {
             Item: marshall(updatedGame),
         }));
 
-        return respond(200, {
-            success: true,
-            move: result_move.san,
-            fen: chess.fen(),
-            status: updatedGame.status,
-            gameOver: chess.isGameOver(),
-        });
+        // Notify the visitor that Hugo has moved
+        if (game.visitorEmail) {
+            const visitorName = game.visitorName || 'Challenger';
+            await sns.send(new PublishCommand({
+                TopicArn: VISITOR_TOPIC_ARN,
+                Subject: `${PLAYER} played ${move.trim()} — your turn!`,
+                Message: `Hey ${visitorName}!\n\n${PLAYER} just played ${move.trim()} on the chess challenge.\n\nIt's your turn now — head back to the board and make your move!`,
+            }));
+        }
+
+        return respond(200, { success: true, move: move.trim(), status: 'black_to_move' });
     } catch (err) {
         console.error('AdminMove error:', err);
         return respond(500, { error: 'Failed to process move' });
