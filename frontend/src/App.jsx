@@ -183,7 +183,7 @@ export default function App() {
 
             <header className="header">
                 <div className="header-accent" />
-                <h1>Challenge Hugo</h1>
+                <h1>Søknad Fonn Group</h1>
                 <p className="subtitle">A game of chess — your move, delivered by email</p>
             </header>
 
@@ -226,7 +226,7 @@ export default function App() {
                     {!nameSubmitted ? (
                         <div className="name-prompt">
                             <h2>Before you play</h2>
-                            <p>Enter your name so Hugo knows who made the move. Add your email to get notified when he responds.</p>
+                            <p>Write a name so i know who moved. If you write your mail for move notifications, you need to accept the AWS mail subcription (applies only to mails from this app).</p>
                             <div className="name-fields">
                                 <input
                                     type="text"

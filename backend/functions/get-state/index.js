@@ -5,9 +5,6 @@ const db = new DynamoDBClient({});
 const TABLE = process.env.TABLE_NAME;
 const GAME_ID = 'current';
 
-// A near-finished game: White (Hugo) is about to win.
-// Black (the visitor) has one meaningful move to make.
-// Position: White has a strong attack, black can try to defend.
 const INITIAL_STATE = {
   gameId: GAME_ID,
   // FEN: a position where white is clearly winning but black gets one move
